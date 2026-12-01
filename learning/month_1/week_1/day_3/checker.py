@@ -45,15 +45,18 @@ def validate_case(case):
     ans=[]
     my_keys={"id","title","priority","steps","expected"}
     if case.keys() != my_keys:
-        ans.append("标准键中不含 %s 此键" % (case.keys()-my_keys))
         ans.append("缺少标准键中的 %s 键" % (my_keys-case.keys()))
     if "id" in case and not isinstance(case["id"],str):
             ans.append("id 类型不合法")
     elif "id" in case and len(case["id"])==0:
         ans.append("id 字符串为空值")
-    if "title" in case and len(case["title"])==0:
+    if "title" in case and not isinstance(case["title"], str):
+        ans.append("title 类型不合法")
+    elif "title" in case and len(case["title"])==0:
         ans.append("title字符串为空值")
-    if "expected" in case and len(case["expected"])==0:
+    if "expected" in case and not isinstance(case["expected"], str):
+        ans.append("expected 类型不合法")
+    elif "expected" in case and len(case["expected"])==0:
         ans.append("expected字符串为空值")
     if "priority" in case and case["priority"] not in ["高","中","低"]:
         ans.append("priority 不在标准的 '高','中','低'之中")
@@ -91,6 +94,8 @@ def filter_cases(cases, priority=None,keyword=None):
         return [case for case in cases if keyword.lower() in case["title"].lower() and case["priority"]==priority]
 
 if __name__ == "__main__":
+    before = len(CASES)
+
     ans1=validate_case(CASES[0])
     print(ans1)
     ans2=validate_case(BAD_CASES[0])
@@ -103,3 +108,18 @@ if __name__ == "__main__":
     ans6=count_stats_get(CASES)
     print(ans5)
     print(ans6)
+
+    # 验收 3：空列表统计不崩，返回三个 0
+    print(count_stats([]))
+
+    # 验收 4：组合筛选
+    print(len(filter_cases(CASES)))                                  # 5（都不给 → 全部）
+    print(len(filter_cases(CASES, priority="高")))                    # 2
+    print(len(filter_cases(CASES, keyword="case")))                   # 2
+    print(len(filter_cases(CASES, priority="高", keyword="case")))    # 1
+
+    # 验收 5：所有调用前后 CASES 长度不变
+    print(before, len(CASES))
+
+    for case in BAD_CASES:
+        print(validate_case(case))

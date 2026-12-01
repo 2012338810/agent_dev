@@ -46,3 +46,20 @@
   - 答：O(n) vs 平均 O(1)；数据量大、查询高频时值得一次性建索引摊薄成本。
   - 边界：哈希冲突会退化；索引要随数据同步更新，否则查到过期数据（D27 数据库索引同一权衡）。
   - 判定：✅
+
+### D3（11-25 排期，11-26 编码完成）· 条件、循环、函数、返回值 —— 代码验收通过，口答欠账
+- 代码验收全过：validate_case / count_stats / filter_cases，坏用例三雷全中，详见 day_3
+- 三题口答**未答**（falsy 与 `is not None`、卫语句与多值返回、break/continue/循环 else），题目见 [day_3/VERIFY.md](learning/month_1/week_1/day_3/VERIFY.md)
+
+### D4（12-01 完成）· 文本、JSON 读写和路径处理
+- Q1 `open()` 为什么必须显式写 `encoding="utf-8"`？
+  - 答：Windows 中文系统不指定时默认 GBK（跟区域设置走），用 GBK 解 UTF-8 字节 → 乱码；写不指定则落盘 GBK 字节，别人按 UTF-8 读同样乱——乱码是双向的。Linux/macOS 默认 UTF-8，所以跨机器必须钉死编码。
+  - 判定：✅
+- Q2 `json.load` 和 `json.loads` 的区别？`ensure_ascii=False` 和 `indent=2` 各管什么？
+  - 答：load/loads 都是"进 Python"——load 吃文件对象、loads 吃字符串，输出都是 Python 对象（对象→dict、数组→list）；dump/dumps 反方向。ensure_ascii=False 让中文原样不转义；indent=2 缩进格式化。
+  - 边界：loads 输出不一定是字典，JSON 数组转出 list。
+  - 判定：✅（首答 🟡：loads 输出错说成字符串对象，补答两轮通过）
+- Q3 `with open(...)` 比手动 open/close 好在哪？为什么用 `pathlib.Path` 拼路径？
+  - 答：with 在块结束时关闭文件，**中途抛异常也会关**（自动 try/finally），手动 close 遇异常永远执行不到；pathlib 的 `/` 自动处理分隔符、路径是对象带方法，并避开 Windows 反斜杠转义坑（`\n` `\t`）。
+  - 判定：✅（首答 🟡：漏异常场景，补答通过）
+- 代码验收 1～5 全过：读回一致、中文真实 UTF-8、update 生效、假 id 不动文件、假路径不崩（详见 day_4/VERIFY.md）
